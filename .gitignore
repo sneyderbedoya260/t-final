@@ -33,11 +33,3 @@ temp/
 cache/
 dist/
 build/
-
-# Carpetas de clase (repositorios git anidados) - no forman parte de esta entrega
-Clases/
-versos-ia/
-
-# Evidencias generadas localmente (no se suben los PDF con datos reales ni capturas con secretos)
-docs/evidencias/*.png
-docs/evidencias/*.jpg
