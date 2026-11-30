@@ -1,0 +1,43 @@
+# Dependencias
+node_modules/
+package-lock.json
+
+# Variables de entorno (credenciales sensibles) - nunca se suben al repositorio
+.env
+.env.local
+.env.*.local
+
+# Archivos de log
+npm-debug.log*
+*.log
+logs/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.atom/
+*.iml
+
+# Temporales / builds
+tmp/
+temp/
+cache/
+dist/
+build/
+
+# Carpetas de clase (repositorios git anidados) - no forman parte de esta entrega
+Clases/
+versos-ia/
+
+# Evidencias generadas localmente (no se suben los PDF con datos reales ni capturas con secretos)
+docs/evidencias/*.png
+docs/evidencias/*.jpg
