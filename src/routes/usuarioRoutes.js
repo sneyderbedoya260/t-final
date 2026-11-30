@@ -9,6 +9,7 @@ const { validarUsuario } = require('../utils/validators');
 router.use(verificarToken);
 
 router.get('/', usuarioController.listar);
+router.get('/completo', usuarioController.listarCompleto);
 router.get('/:id', usuarioController.obtener);
 router.post('/', validarCon(validarUsuario), usuarioController.crear);
 router.put('/:id', validarCon(validarUsuario), usuarioController.actualizar);

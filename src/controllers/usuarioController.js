@@ -10,6 +10,13 @@ async function listar(req, res, next) {
   } catch (error) { next(error); }
 }
 
+async function listarCompleto(req, res, next) {
+  try {
+    const usuarios = await usuarioService.listarCompleto();
+    res.status(200).json(usuarios.map(u => u.toJSON()));
+  } catch (error) { next(error); }
+}
+
 async function obtener(req, res, next) {
   try {
     const usuario = await usuarioService.obtenerDetalle(req.params.id);

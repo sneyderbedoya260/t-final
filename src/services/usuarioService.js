@@ -26,6 +26,40 @@ class UsuarioService {
     }
   }
 
+  // Lista todos los usuarios activos con sus teléfonos y perfiles sociales (todo junto).
+  // Se usa desde el microservicio de reportes para evitar peticiones N+1.
+  async listarCompleto() {
+    try {
+      const filas = await this.#usuarioRepository.listarActivos();
+      const usuarios = [];
+      for (const fila of filas) {
+        const usuario = this.#mapearFila(fila);
+
+        const telefonos = await this.#telefonoRepository.listarPorUsuario(usuario.id);
+        telefonos.forEach(telFila => {
+          const telefono = new Telefono(telFila.id, telFila.numero_telefono, telFila.tipo_telefono, usuario, telFila.activo);
+          usuario.agregarTelefono(telefono);
+        });
+
+        const perfiles = await this.#perfilSocialRepository.listarPorUsuario(usuario.id);
+        perfiles.forEach(perFila => {
+          const perfil = new PerfilSocial(
+            { id: perFila.redsocialid, nombre: perFila.redsocialnombre, url: perFila.redsocialurl },
+            usuario,
+            perFila.urlperfil
+          );
+          usuario.agregarPerfilSocial(perfil);
+        });
+
+        usuarios.push(usuario);
+      }
+      return usuarios;
+    } catch (error) {
+      registrarError('UsuarioService.listarCompleto', error);
+      throw error;
+    }
+  }
+
   async obtenerDetalle(id) {
     try {
       const consulta = new Usuario(id);
