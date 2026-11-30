@@ -1,0 +1,22 @@
+{
+  "name": "srv-gestion",
+  "version": "1.0.0",
+  "description": "Microservicio de gestión de personal: personas, teléfonos, redes sociales y perfiles sociales. Verifica el JWT de autenticación.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
