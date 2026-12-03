@@ -1,7 +1,7 @@
 // Cliente HTTP para consultar al microservicio de gestión de personal.
+// Usa fetch nativo de Node.js 18+ (no requiere dependencias externas).
 // Patrón Decorator: la función base se envuelve con reintentos para tolerar
 // demoras o caídas temporales del servicio dependiente (numeral 6.3 / 9.3).
-const fetch = require('node-fetch');
 
 const TIEMPO_ESPERA_MS = 10000; // 10 s de espera por petición (Render gratuito se suspende)
 
