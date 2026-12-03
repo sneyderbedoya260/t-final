@@ -224,11 +224,12 @@ class AuthService {
       // Para simplificar, usamos una cookie firmada o lo dejamos para validar en el callback.
       // En producción se guarda en DB; aquí retornamos el state para usarlo en la URL de redirección.
 
+      const redirectUri = `${environment.server.host || 'http://localhost:3001'}/api/auth`;
       let authUrl;
       if (proveedor === 'google') {
         const params = new URLSearchParams({
           client_id: environment.oauth.google.clientId,
-          redirect_uri: `${environment.server.host || ''}/api/auth/google/callback`,
+          redirect_uri: `${redirectUri}/google/callback`,
           response_type: 'code',
           scope: environment.oauth.google.scope,
           state
@@ -237,7 +238,7 @@ class AuthService {
       } else if (proveedor === 'facebook') {
         const params = new URLSearchParams({
           client_id: environment.oauth.facebook.appId,
-          redirect_uri: `${environment.server.host || ''}/api/auth/facebook/callback`,
+          redirect_uri: `${redirectUri}/facebook/callback`,
           response_type: 'code',
           scope: environment.oauth.facebook.scope,
           state
@@ -308,6 +309,7 @@ class AuthService {
   }
 
   async #intercambiarCodeGoogle(code) {
+    const redirectUri = `${environment.server.host || 'http://localhost:3001'}/api/auth`;
     const tokenResp = await fetch(environment.oauth.google.tokenUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -316,7 +318,7 @@ class AuthService {
         client_secret: environment.oauth.google.clientSecret,
         code,
         grant_type: 'authorization_code',
-        redirect_uri: `${environment.server.host || ''}/api/auth/google/callback`
+        redirect_uri: `${redirectUri}/google/callback`
       })
     });
     if (!tokenResp.ok) throw crearError('No se pudo obtener el token de Google', 401);
@@ -332,6 +334,7 @@ class AuthService {
   }
 
   async #intercambiarCodeFacebook(code) {
+    const redirectUri = `${environment.server.host || 'http://localhost:3001'}/api/auth`;
     const tokenResp = await fetch(environment.oauth.facebook.tokenUrl, {
       method: 'GET',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -339,7 +342,7 @@ class AuthService {
         client_id: environment.oauth.facebook.appId,
         client_secret: environment.oauth.facebook.appSecret,
         code,
-        redirect_uri: `${environment.server.host || ''}/api/auth/facebook/callback`
+        redirect_uri: `${redirectUri}/facebook/callback`
       })
     });
     if (!tokenResp.ok) throw crearError('No se pudo obtener el token de Facebook', 401);

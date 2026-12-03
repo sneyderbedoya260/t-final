@@ -14,8 +14,8 @@ const environment = {
     ssl: process.env.DB_SSL !== 'false' // conexión cifrada por defecto (Supabase)
   },
   server: {
-    port: Number(process.env.SERVER_PORT) || 3001,
-    host: process.env.SERVER_HOST || ''
+    port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3001,
+    host: process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || ''
   },
   jwt: {
     secret: process.env.JWT_SECRET || '',
@@ -49,5 +49,17 @@ const environment = {
     privateKey: process.env.EMAILJS_PRIVATE_KEY || ''
   }
 };
+
+// Validar variables críticas al iniciar
+const faltantes = [];
+if (!environment.jwt.secret) faltantes.push('JWT_SECRET');
+if (!environment.db.host) faltantes.push('DB_HOST');
+if (!environment.db.user) faltantes.push('DB_USER');
+if (!environment.db.password) faltantes.push('DB_PASSWORD');
+
+if (faltantes.length > 0) {
+  console.error(`ERROR: Faltan variables de entorno críticas: ${faltantes.join(', ')}`);
+  process.exit(1);
+}
 
 module.exports = environment;
