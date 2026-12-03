@@ -4,6 +4,8 @@ const RedSocial = require('../models/RedSocial');
 const { crearError, registrarError } = require('../utils/helpers');
 
 class RedSocialService {
+  #redSocialRepository;
+
   constructor() {
     this.#redSocialRepository = new RedSocialRepository();
   }

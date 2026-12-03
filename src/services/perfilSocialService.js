@@ -6,6 +6,8 @@ const Usuario = require('../models/Usuario');
 const { crearError, registrarError } = require('../utils/helpers');
 
 class PerfilSocialService {
+  #perfilSocialRepository;
+
   constructor() {
     this.#perfilSocialRepository = new PerfilSocialRepository();
   }

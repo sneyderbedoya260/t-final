@@ -4,6 +4,8 @@ const Telefono = require('../models/Telefono');
 const { crearError, registrarError } = require('../utils/helpers');
 
 class TelefonoService {
+  #telefonoRepository;
+
   constructor() {
     this.#telefonoRepository = new TelefonoRepository();
   }
