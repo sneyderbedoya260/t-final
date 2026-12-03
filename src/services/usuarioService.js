@@ -94,17 +94,24 @@ class UsuarioService {
     }
   }
 
+  // Obtiene un valor buscando primero en camelCase, luego en snake_case
+  #obtenerCampo(datos, camelCase, snakeCase) {
+    if (datos[camelCase] !== undefined) return datos[camelCase];
+    if (datos[snakeCase] !== undefined) return datos[snakeCase];
+    return undefined;
+  }
+
   async crear(datos) {
     try {
       const entrada = datos ?? {};
       const usuario = new Usuario(
         null,
-        entrada.primerNombre,
-        entrada.segundoNombre,
-        entrada.primerApellido,
-        entrada.segundoApellido,
-        entrada.fechaNacimiento,
-        entrada.ciudadDomicilio,
+        this.#obtenerCampo(entrada, 'primerNombre', 'primer_nombre'),
+        this.#obtenerCampo(entrada, 'segundoNombre', 'segundo_nombre'),
+        this.#obtenerCampo(entrada, 'primerApellido', 'primer_apellido'),
+        this.#obtenerCampo(entrada, 'segundoApellido', 'segundo_apellido'),
+        this.#obtenerCampo(entrada, 'fechaNacimiento', 'fecha_nacimiento'),
+        this.#obtenerCampo(entrada, 'ciudadDomicilio', 'ciudad_domicilio'),
         1
       );
       usuario.validarDatos();
@@ -124,12 +131,12 @@ class UsuarioService {
       const entrada = datos ?? {};
       const usuario = new Usuario(
         id,
-        entrada.primerNombre,
-        entrada.segundoNombre,
-        entrada.primerApellido,
-        entrada.segundoApellido,
-        entrada.fechaNacimiento,
-        entrada.ciudadDomicilio
+        this.#obtenerCampo(entrada, 'primerNombre', 'primer_nombre'),
+        this.#obtenerCampo(entrada, 'segundoNombre', 'segundo_nombre'),
+        this.#obtenerCampo(entrada, 'primerApellido', 'primer_apellido'),
+        this.#obtenerCampo(entrada, 'segundoApellido', 'segundo_apellido'),
+        this.#obtenerCampo(entrada, 'fechaNacimiento', 'fecha_nacimiento'),
+        this.#obtenerCampo(entrada, 'ciudadDomicilio', 'ciudad_domicilio')
       );
       usuario.validarIdentificador();
       usuario.validarDatos();
