@@ -1,4 +1,4 @@
-const PerfilSocialService = require('../services/perfilSocialService');
+const { PerfilSocialService } = require('../services/perfilSocialService');
 const perfilSocialService = new PerfilSocialService();
 
 async function listar(req, res, next) {

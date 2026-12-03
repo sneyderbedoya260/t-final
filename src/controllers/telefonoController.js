@@ -1,4 +1,4 @@
-const TelefonoService = require('../services/telefonoService');
+const { TelefonoService } = require('../services/telefonoService');
 const telefonoService = new TelefonoService();
 
 async function listar(req, res, next) {
