@@ -1,5 +1,5 @@
 // Controlador de reportes: traduce la petición HTTP en una llamada al Fachada de reportes.
-const ReporteFacade = require('../services/reporteFacade');
+const { ReporteFacade } = require('../services/reporteFacade');
 const reporteFacade = new ReporteFacade();
 
 async function generarReportePersonas(req, res, next) {
