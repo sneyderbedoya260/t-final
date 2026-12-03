@@ -1,6 +1,6 @@
 // Controlador de autenticación: traduce la petición HTTP en llamadas al service.
 // Implementa Strategy y Factory Method: crea la estrategia según el método de ingreso.
-const AuthService = require('../services/authService');
+const { AuthService } = require('../services/authService');
 const { AuthStrategyFactory } = require('../services/authStrategyFactory');
 const { crearError } = require('../utils/helpers');
 
