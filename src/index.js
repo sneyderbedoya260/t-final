@@ -7,8 +7,9 @@ if (!environment.jwt.secret) {
   process.exit(1);
 }
 
-const PUERTO = environment.server.port;
+// Render asigna el puerto vía la variable PORT. SERVER_PORT es para entorno local.
+const PUERTO = Number(process.env.PORT) || environment.server.port;
 
 app.listen(PUERTO, () => {
-  console.log(`Servicio de reportes escuchando en http://localhost:${PUERTO}`);
+  console.log(`Servicio de reportes escuchando en puerto ${PUERTO}`);
 });
