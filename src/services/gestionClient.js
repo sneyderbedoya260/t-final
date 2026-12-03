@@ -14,24 +14,31 @@ function crearCabeceras(token) {
 
 // Función base: consulta un endpoint de gestión reenviando el token del usuario.
 async function obtener(url, token) {
-  const respuesta = await fetch(url, {
-    method: 'GET',
-    headers: crearCabeceras(token),
-    signal: AbortSignal.timeout(TIEMPO_ESPERA_MS)
-  });
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), TIEMPO_ESPERA_MS);
 
-  if (!respuesta.ok) {
-    const cuerpo = await respuesta.text().catch(() => '');
-    const error = new Error(`Gestion respondió ${respuesta.status}: ${cuerpo}`);
-    error.statusCode = respuesta.status >= 500 ? 502 : 503;
-    throw error;
-  }
+  try {
+    const respuesta = await fetch(url, {
+      method: 'GET',
+      headers: crearCabeceras(token),
+      signal: controlador.signal
+    });
 
-  const contentType = respuesta.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    return await respuesta.json();
+    if (!respuesta.ok) {
+      const cuerpo = await respuesta.text().catch(() => '');
+      const error = new Error(`Gestion respondió ${respuesta.status}: ${cuerpo}`);
+      error.statusCode = respuesta.status >= 500 ? 502 : 503;
+      throw error;
+    }
+
+    const contentType = respuesta.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      return await respuesta.json();
+    }
+    return await respuesta.text();
+  } finally {
+    clearTimeout(temporizador);
   }
-  return await respuesta.text();
 }
 
 // Decorator: añade reintentos (con backoff) a una función de consulta.

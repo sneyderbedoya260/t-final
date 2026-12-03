@@ -4,8 +4,8 @@ require('dotenv').config();
 
 const environment = {
   server: {
-    port: Number(process.env.SERVER_PORT) || 3002,
-    host: process.env.SERVER_HOST || ''
+    port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3002,
+    host: process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || ''
   },
   jwt: {
     secret: process.env.JWT_SECRET || '',
@@ -21,5 +21,15 @@ const environment = {
       .map(origen => origen.trim())
   }
 };
+
+// Validar variables críticas al iniciar
+const faltantes = [];
+if (!environment.jwt.secret) faltantes.push('JWT_SECRET');
+if (!environment.gestion.url) faltantes.push('GESTION_URL');
+
+if (faltantes.length > 0) {
+  console.error(`ERROR: Faltan variables de entorno críticas: ${faltantes.join(', ')}`);
+  process.exit(1);
+}
 
 module.exports = environment;
