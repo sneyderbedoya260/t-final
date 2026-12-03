@@ -45,4 +45,4 @@ async function eliminar(req, res, next) {
   } catch (error) { next(error); }
 }
 
-module.exports = { listar, obtener, crear, actualizar, eliminar };
+module.exports = { listar, listarCompleto, obtener, crear, actualizar, eliminar };
