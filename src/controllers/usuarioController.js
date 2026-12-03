@@ -1,5 +1,5 @@
 // Controlador de Usuario: interpreta la petición HTTP, delega en el service y arma la respuesta.
-const UsuarioService = require('../services/usuarioService');
+const { UsuarioService } = require('../services/usuarioService');
 
 const usuarioService = new UsuarioService();
 
