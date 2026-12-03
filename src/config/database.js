@@ -1,8 +1,12 @@
 // Configura y expone el "pool" (piscina) de conexiones a PostgreSQL (Supabase).
-// { prepare: false } evita problemas con el pooler de Supabase en modo transacción
+// Usar un pool permite atender varias peticiones concurrentes.
+// Se conecta por el pooler de Supabase con conexión cifrada (SSL).
+// { prepare: false } evita problemas con el pooler en modo transacción
 // (puerto 6543) que rechaza sentencias preparadas.
 const { Pool } = require('pg');
 const environment = require('./environment');
+
+const sslConfig = environment.db.ssl === false ? false : { rejectUnauthorized: false };
 
 const pool = new Pool({
   host: environment.db.host,
@@ -10,13 +14,15 @@ const pool = new Pool({
   database: environment.db.database,
   user: environment.db.user,
   password: environment.db.password,
-  ssl: environment.db.ssl,
+  ssl: sslConfig,
+  // prepare: false necesario para el pooler de Supabase en modo transacción
   prepare: false,
-  max: 10,
+  max: 10, // máximo de conexiones simultáneas en el pool
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000
 });
 
+// Verifica que la conexión funcione. Se ejecuta una vez al iniciar el servidor.
 async function verificarConexion() {
   let cliente;
   try {
