@@ -18,9 +18,10 @@ if (!environment.oauth.facebook.appId || !environment.oauth.facebook.appSecret) 
   console.warn('Advertencia: Facebook OAuth no está completamente configurado (FACEBOOK_APP_ID / FACEBOOK_APP_SECRET).');
 }
 
-const PUERTO = environment.server.port;
+// Render asigna el puerto vía la variable PORT. SERVER_PORT es para entorno local.
+const PUERTO = Number(process.env.PORT) || environment.server.port;
 
 app.listen(PUERTO, async () => {
-  console.log(`Servicio de autenticación escuchando en http://localhost:${PUERTO}`);
+  console.log(`Servicio de autenticación escuchando en puerto ${PUERTO}`);
   await verificarConexion();
 });
