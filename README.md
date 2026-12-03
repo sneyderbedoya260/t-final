@@ -371,21 +371,16 @@ La colección de Postman está en `postman/autentucacion.postman_collection.json
 
 ---
 
-## 13. Evidencias
+## 13. Evidencias (`docs/`)
 
-Las capturas están en `docs/evidencias/`:
+La carpeta `docs/` contiene:
 
-- Despliegue de cada servicio con su rama.
-- Registro y correo de verificación recibido.
-- Ingreso con Google.
-- Ingreso con Facebook.
-- Una operación de cada recurso (personas, teléfonos, redes sociales, perfiles sociales).
-- Errores controlados (400, 401, 403, 404, 409).
-- Reporte descargado.
+| Archivo/Carpeta | Contenido |
+|---|-----------|
+| `docs/reporte_ejemplo.pdf` | PDF generado por el sistema (usando `pdfkit`, misma librería que `srv-reportes`) con datos ficticios del esquema. |
+| `docs/evidencias/README.md` | Lista de capturas requeridas para la entrega (despliegue, registro, OAuth, CRUD, errores, reporte descargado). |
 
-Sin secretos visibles.
-
-El PDF generado por el sistema desplegado está en `docs/reporte_ejemplo.pdf`.
+**Pendiente por el estudiante:** Agregar las capturas de pantalla reales en `docs/evidencias/` (ver `docs/evidencias/README.md` para la lista completa). No incluir secretos visibles.
 
 ---
 
