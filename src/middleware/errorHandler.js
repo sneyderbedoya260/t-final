@@ -23,6 +23,18 @@ function errorHandler(err, req, res, next) {
     }
     return res.status(400).json({ error: 'La referencia indicada no existe (llave foránea inválida)', detalles: [] });
   }
+  if (err.code === '42P01') {
+    return res.status(500).json({ error: 'Error de base de datos: tabla no encontrada', detalles: [] });
+  }
+  if (err.code === '42703') {
+    return res.status(500).json({ error: 'Error de base de datos: columna no encontrada', detalles: [] });
+  }
+  if (err.code === '28P01') {
+    return res.status(500).json({ error: 'Error de autenticación de base de datos', detalles: [] });
+  }
+  if (err.code === 'ECONNREFUSED') {
+    return res.status(503).json({ error: 'La base de datos no está disponible', detalles: [] });
+  }
 
   return res.status(500).json({ error: 'Error interno del servidor', detalles: [] });
 }
