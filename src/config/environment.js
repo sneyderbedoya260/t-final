@@ -2,6 +2,7 @@
 // y las expone de forma centralizada para el resto de la aplicación.
 require('dotenv').config();
 const { normalizarUrlBase } = require('../utils/serverUrl');
+const { crearConfiguracionSsl } = require('../utils/databaseSsl');
 
 // Objeto de configuración con valores por defecto.
 // El secreto de los tokens no tiene valor por defecto a propósito.
@@ -12,7 +13,7 @@ const environment = {
     database: process.env.DB_NAME || 'postgres',
     user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
-    ssl: process.env.DB_SSL !== 'false' // conexión cifrada por defecto (Supabase)
+    ssl: crearConfiguracionSsl(process.env.DB_SSL, process.env.DB_SSL_CA)
   },
   server: {
     port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3001,
