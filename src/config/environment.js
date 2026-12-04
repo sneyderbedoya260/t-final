@@ -1,6 +1,7 @@
 // Carga las variables de entorno definidas en el archivo .env
 // y las expone de forma centralizada para el resto de la aplicación.
 require('dotenv').config();
+const { normalizarUrlBase } = require('../utils/serverUrl');
 
 // Objeto de configuración con valores por defecto.
 // El secreto de los tokens no tiene valor por defecto a propósito.
@@ -15,7 +16,7 @@ const environment = {
   },
   server: {
     port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3001,
-    host: process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || ''
+    host: normalizarUrlBase(process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || '')
   },
   jwt: {
     secret: process.env.JWT_SECRET || '',
