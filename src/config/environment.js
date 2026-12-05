@@ -17,7 +17,7 @@ const environment = {
     host: process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || ''
   },
   jwt: {
-    secret: process.env.JWT_SECRET || '',
+    secret: (process.env.JWT_SECRET || '').trim(),
     expiresIn: process.env.JWT_EXPIRES_IN || '1h'
   },
   cors: {
