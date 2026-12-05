@@ -82,6 +82,19 @@ function validarCodigoVerificacion(datos) {
   return errores;
 }
 
+// Valida el correo para solicitar un nuevo código; no requiere el código anterior.
+function validarReenvioVerificacion(datos) {
+  const errores = [];
+
+  if (typeof datos.correo !== 'string' || !EMAIL_REGEX.test(datos.correo.trim())) {
+    errores.push({ campo: 'correo', mensaje: 'El correo debe tener un formato válido' });
+  } else {
+    datos.correo = normalizarCorreo(datos.correo);
+  }
+
+  return errores;
+}
+
 // Valida el intercambio del código OAuth por el JWT.
 function validarOauthToken(datos) {
   const errores = [];
@@ -108,6 +121,7 @@ module.exports = {
   validarRegistro,
   validarLogin,
   validarCodigoVerificacion,
+  validarReenvioVerificacion,
   validarOauthToken,
   validarUrl,
   normalizarCorreo,

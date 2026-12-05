@@ -1,6 +1,6 @@
 // Capa de servicios: lógica de negocio de autenticación.
 // Implementa los patrones Strategy (una estrategia por método de ingreso)
-// y Observer (evento "cuenta registrada" que dispara el correo de verificación).
+// y espera el envío del correo de verificación antes de confirmar el registro.
 // Los repositories aíslan el acceso a datos (patrón Repository).
 const crypto = require('crypto');
 const { CuentaRepository } = require('../repositories/cuentaRepository');
@@ -9,29 +9,29 @@ const { generarHash } = require('../utils/password');
 const { AuthStrategyFactory } = require('./authStrategyFactory');
 const { firmarToken } = require('../utils/token');
 const { enviarVerificacion } = require('../services/emailjsService');
-const { eventEmitter, EVENT_CUENTA_REGISTRADA } = require('../utils/eventEmitter');
 const { crearError, registrarError } = require('../utils/helpers');
 const environment = require('../config/environment');
 
-// Observador: al registrarse una cuenta, se dispara el envío del correo de verificación.
-eventEmitter.on(EVENT_CUENTA_REGISTRADA, async ({ cuenta, codigo, enlace, tipo }) => {
-  try {
-    const config = environment.emailjs;
-    const nombre = cuenta.nombre || cuenta.correo;
-    const resultado = await enviarVerificacion(
-      { toEmail: cuenta.correo, codigo, enlace, nombre },
-      config
-    );
-    if (!resultado.ok) {
-      // Si falla el envío, se informa el error sin detenerse; la persona puede pedir reenvío.
-      registrarError('EmailJS observador', new Error(resultado.error));
-    } else {
-      console.log(`Correo de verificación (${tipo}) enviado a ${cuenta.correo}`);
-    }
-  } catch (error) {
-    registrarError('EmailJS observador', error);
+async function enviarCorreoVerificacion({ cuenta, codigo, tipo }) {
+  const resultado = await enviarVerificacion(
+    {
+      toEmail: cuenta.correo,
+      codigo,
+      nombre: cuenta.nombre || cuenta.correo
+    },
+    environment.emailjs
+  );
+
+  if (!resultado.ok) {
+    registrarError('EmailJS', new Error(resultado.error));
+    const mensaje = tipo === 'codigo'
+      ? 'La cuenta se creó, pero no se pudo enviar el correo. Ve a iniciar sesión y solicita reenviar el código.'
+      : 'No se pudo enviar el correo de verificación. Revisa la configuración del correo e inténtalo de nuevo.';
+    throw crearError(mensaje, 502);
   }
-});
+
+  console.log(`Correo de verificación (${tipo}) enviado`);
+}
 
 // ---- Helpers de códigos ----
 
@@ -93,8 +93,7 @@ class AuthService {
       await this.#codigoRepository.anularCodigosPrevios(cuenta.id);
       await this.#codigoRepository.insertarCodigo(cuenta.id, codigoHash, expiraEn);
 
-      // Observer: dispara el envío del correo de verificación
-      eventEmitter.emit(EVENT_CUENTA_REGISTRADA, {
+      await enviarCorreoVerificacion({
         cuenta: { id: cuenta.id, correo: cuenta.correo, nombre: cuenta.nombre },
         codigo,
         tipo: 'codigo'
@@ -181,8 +180,7 @@ class AuthService {
 
       await this.#codigoRepository.insertarCodigo(cuenta.id, codigoHash, expiraEn);
 
-      // Observer: envío del nuevo correo de verificación
-      eventEmitter.emit(EVENT_CUENTA_REGISTRADA, {
+      await enviarCorreoVerificacion({
         cuenta: { id: cuenta.id, correo: cuenta.correo, nombre: cuenta.nombre },
         codigo,
         tipo: 'codigo_reenvio'

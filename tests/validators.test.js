@@ -5,6 +5,7 @@ const {
   validarRegistro,
   validarLogin,
   validarCodigoVerificacion,
+  validarReenvioVerificacion,
   validarOauthToken,
   normalizarCorreo
 } = require('../src/utils/validators');
@@ -60,6 +61,19 @@ test('validarCodigoVerificacion acepta código válido', () => {
   const datos = { correo: 'juan@example.com', codigo: '123456' };
   const errores = validarCodigoVerificacion(datos);
   assert.deepStrictEqual(errores, []);
+});
+
+test('validarReenvioVerificacion acepta solo el correo y lo normaliza', () => {
+  const datos = { correo: ' Juan@Example.com ' };
+  const errores = validarReenvioVerificacion(datos);
+  assert.deepStrictEqual(errores, []);
+  assert.strictEqual(datos.correo, 'juan@example.com');
+});
+
+test('validarReenvioVerificacion rechaza correo inválido', () => {
+  const datos = { correo: 'correo-invalido' };
+  const errores = validarReenvioVerificacion(datos);
+  assert.ok(errores.some(e => e.campo === 'correo'));
 });
 
 test('validarOauthToken acepta código OAuth válido', () => {

@@ -3,14 +3,20 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const { validarCon } = require('../middleware/validateInput');
-const { validarRegistro, validarLogin, validarCodigoVerificacion, validarOauthToken } = require('../utils/validators');
+const {
+  validarRegistro,
+  validarLogin,
+  validarCodigoVerificacion,
+  validarReenvioVerificacion,
+  validarOauthToken
+} = require('../utils/validators');
 const authMiddleware = require('../middleware/authMiddleware');
 
 // --- Ingreso por correo con verificación ---
 router.post('/registro', validarCon(validarRegistro), authController.registrar);
 router.post('/verificar', validarCon(validarCodigoVerificacion), authController.verificarCodigo);
 router.get('/verificar', authController.verificarEnlace);
-router.post('/reenviar-verificacion', validarCon(validarCodigoVerificacion), authController.reenviarVerificacion);
+router.post('/reenviar-verificacion', validarCon(validarReenvioVerificacion), authController.reenviarVerificacion);
 router.post('/login', validarCon(validarLogin), authController.login);
 
 // --- OAuth 2.0 con Google ---
