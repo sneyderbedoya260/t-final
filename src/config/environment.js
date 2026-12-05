@@ -16,6 +16,10 @@ const environment = {
     port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3000,
     host: process.env.SERVER_HOST || process.env.RENDER_EXTERNAL_HOSTNAME || ''
   },
+  auth: {
+    profileUrl: process.env.AUTH_PROFILE_URL ||
+      'https://srv-autenticacion-pk43.onrender.com/api/auth/perfil'
+  },
   jwt: {
     secret: (process.env.JWT_SECRET || '').trim(),
     expiresIn: process.env.JWT_EXPIRES_IN || '1h'

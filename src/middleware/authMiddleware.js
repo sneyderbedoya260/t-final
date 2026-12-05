@@ -3,34 +3,67 @@
 const jwt = require('jsonwebtoken');
 const environment = require('../config/environment');
 
-function verificarToken(req, res, next) {
+async function verificarConAutenticacion(token) {
+  const respuesta = await fetch(environment.auth.profileUrl, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10000)
+  });
+
+  if (respuesta.status === 401) return null;
+  if (!respuesta.ok) {
+    throw new Error(`srv-autenticacion respondió HTTP ${respuesta.status}`);
+  }
+
+  const perfil = await respuesta.json();
+  if (
+    !perfil ||
+    (typeof perfil.id !== 'string' && typeof perfil.id !== 'number') ||
+    typeof perfil.correo !== 'string' ||
+    !perfil.correo
+  ) {
+    throw new Error('srv-autenticacion devolvió un perfil incompleto');
+  }
+
+  return { id: perfil.id, correo: perfil.correo };
+}
+
+async function verificarToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Token no proporcionado', detalles: [] });
+  }
+
+  const token = authHeader.slice(7).trim();
+
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ error: 'Token no proporcionado', detalles: [] });
+    if (environment.jwt.secret) {
+      try {
+        const decoded = jwt.verify(token, environment.jwt.secret, {
+          algorithms: ['HS256']
+        });
+        req.cuenta = { id: decoded.id, correo: decoded.correo };
+        return next();
+      } catch (error) {
+        if (!['TokenExpiredError', 'JsonWebTokenError', 'NotBeforeError'].includes(error.name)) {
+          throw error;
+        }
+      }
     }
 
-    const token = authHeader.slice(7).trim();
+    const cuenta = await verificarConAutenticacion(token);
+    if (!cuenta) {
+      return res.status(401).json({ error: 'Token no válido o expirado', detalles: [] });
+    }
 
-    const decoded = jwt.verify(token, environment.jwt.secret, {
-      algorithms: ['HS256']
-    });
-
-    req.cuenta = {
-      id: decoded.id,
-      correo: decoded.correo
-    };
-
-    next();
+    req.cuenta = cuenta;
+    return next();
   } catch (error) {
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({ error: 'La sesión ha expirado', detalles: [] });
-    }
-    if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({ error: 'Token no válido', detalles: [] });
-    }
-    return res.status(500).json({ error: 'Error interno del servidor', detalles: [] });
+    console.error('No se pudo validar el token con srv-autenticacion:', error.message);
+    return res.status(503).json({
+      error: 'No se pudo validar la sesión con el servicio de autenticación',
+      detalles: []
+    });
   }
 }
 
