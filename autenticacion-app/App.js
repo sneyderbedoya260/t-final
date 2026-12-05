@@ -219,6 +219,19 @@ export default function App() {
     }
   };
 
+  const abrirVerificacion = () => {
+    const correoDestino = correo.trim();
+    if (!correoDestino) {
+      mostrarAviso('Correo requerido', 'Ingresa tu correo antes de confirmar el código.');
+      return;
+    }
+
+    setCorreo(correoDestino);
+    setCodigoVerificacion('');
+    setAviso(null);
+    setPantalla('verificar');
+  };
+
   const diagnosticarToken = async (t) => {
     try {
       const resultado = await api.obtenerPerfil(t);
@@ -389,6 +402,9 @@ export default function App() {
           </View>
           <TouchableOpacity style={s.botonGoogle} onPress={iniciarGoogle} disabled={cargando}>
             <Text style={s.botonTextoGoogle}>{cargando ? 'Conectando...' : 'Continuar con Google'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.b} onPress={abrirVerificacion} disabled={cargando}>
+            <Text style={s.bt}>Confirmar código</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.br} onPress={reenviarCodigo} disabled={cargando}>
             <Text style={s.btr}>{cargando ? 'Enviando...' : '¿No llegó el correo? Reenviar código'}</Text>
