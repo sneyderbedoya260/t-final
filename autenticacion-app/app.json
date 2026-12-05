@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Autenticacion App",
+    "slug": "autenticacion-app",
+    "scheme": "autenticacionapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.autenticacion.app" },
+    "android": { "package": "com.autenticacion.app" }
+  }
+}
