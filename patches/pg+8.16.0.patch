@@ -1,0 +1,13 @@
+diff --git a/node_modules/pg/lib/connection.js b/node_modules/pg/lib/connection.js
+index 8045af8..ac4c748 100644
+--- a/node_modules/pg/lib/connection.js
++++ b/node_modules/pg/lib/connection.js
+@@ -93,7 +93,7 @@ class Connection extends EventEmitter {
+ 
+       const net = require('net')
+       if (net.isIP && net.isIP(host) === 0) {
+-        options.servername = host
++        options.servername = options.servername || host
+       }
+       try {
+         self.stream = getSecureStream(options)
