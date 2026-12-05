@@ -5,8 +5,11 @@
 // (puerto 6543) que rechaza sentencias preparadas.
 const { Pool } = require('pg');
 const environment = require('./environment');
+const { crearConfiguracionSsl } = require('../utils/databaseSsl');
 
-const sslConfig = environment.db.ssl === false ? false : { rejectUnauthorized: false };
+const sslConfig = environment.db.ssl === false
+  ? false
+  : crearConfiguracionSsl(environment.db.host, environment.db.sslCa);
 
 const pool = new Pool({
   host: environment.db.host,

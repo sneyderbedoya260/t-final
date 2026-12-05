@@ -9,6 +9,7 @@ const environment = {
     database: process.env.DB_NAME || 'postgres',
     user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
+    sslCa: process.env.DB_SSL_CA || '',
     ssl: process.env.DB_SSL !== 'false'
   },
   server: {
