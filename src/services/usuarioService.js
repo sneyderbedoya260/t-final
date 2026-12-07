@@ -5,6 +5,7 @@ const { UsuarioRepository } = require('../repositories/usuarioRepository');
 const { TelefonoRepository } = require('../repositories/telefonoRepository');
 const { PerfilSocialRepository } = require('../repositories/perfilSocialRepository');
 const { Usuario } = require('../models/Usuario');
+const RedSocial = require('../models/RedSocial');
 const Telefono = require('../models/Telefono');
 const PerfilSocial = require('../models/PerfilSocial');
 const { crearError, registrarError } = require('../utils/helpers');
@@ -46,14 +47,7 @@ class UsuarioService {
         });
 
         const perfiles = await this.#perfilSocialRepository.listarPorUsuario(usuario.id);
-        perfiles.forEach(perFila => {
-          const perfil = new PerfilSocial(
-            { id: perFila.redsocialid, nombre: perFila.redsocialnombre, url: perFila.redsocialurl },
-            usuario,
-            perFila.urlperfil
-          );
-          usuario.agregarPerfilSocial(perfil);
-        });
+        perfiles.forEach(perFila => usuario.agregarPerfilSocial(this.#mapearPerfilSocial(perFila, usuario)));
 
         usuarios.push(usuario);
       }
@@ -78,14 +72,7 @@ class UsuarioService {
       });
 
       const perfiles = await this.#perfilSocialRepository.listarPorUsuario(usuario.id);
-      perfiles.forEach(fila => {
-        const perfil = new PerfilSocial(
-          { id: fila.redsocialid, nombre: fila.redsocialnombre, url: fila.redsocialurl },
-          usuario,
-          fila.urlperfil
-        );
-        usuario.agregarPerfilSocial(perfil);
-      });
+      perfiles.forEach(fila => usuario.agregarPerfilSocial(this.#mapearPerfilSocial(fila, usuario)));
 
       return usuario;
     } catch (error) {
@@ -99,6 +86,11 @@ class UsuarioService {
     if (datos[camelCase] !== undefined) return datos[camelCase];
     if (datos[snakeCase] !== undefined) return datos[snakeCase];
     return undefined;
+  }
+
+  #mapearPerfilSocial(fila, usuario) {
+    const redSocial = new RedSocial(fila.redsocialid, fila.redsocialnombre, fila.redsocialurl);
+    return new PerfilSocial(redSocial, usuario, fila.urlperfil);
   }
 
   async crear(datos) {

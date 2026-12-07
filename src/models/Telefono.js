@@ -1,5 +1,5 @@
 // Clase de dominio que representa un teléfono asociado a un Usuario.
-const Usuario = require('./Usuario');
+const { Usuario } = require('./Usuario');
 const {
   textoRequerido,
   enteroPositivo,
