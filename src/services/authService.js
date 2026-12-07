@@ -230,6 +230,7 @@ class AuthService {
           redirect_uri: `${redirectUri}/google/callback`,
           response_type: 'code',
           scope: environment.oauth.google.scope,
+          prompt: 'select_account',
           state
         });
         authUrl = `${environment.oauth.google.authUrl}?${params.toString()}`;
