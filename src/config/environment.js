@@ -2,6 +2,11 @@
 // y las expone de forma centralizada para el resto de la aplicación.
 require('dotenv').config();
 
+const corsOrigins = (process.env.CORS_ORIGIN || '*')
+  .split(',')
+  .map(origen => origen.trim())
+  .filter(Boolean);
+
 const environment = {
   server: {
     port: Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3002,
@@ -16,9 +21,7 @@ const environment = {
     url: process.env.GESTION_URL || 'http://localhost:3000'
   },
   cors: {
-    origin: (process.env.CORS_ORIGIN || '*')
-      .split(',')
-      .map(origen => origen.trim())
+    origin: corsOrigins.includes('*') ? '*' : corsOrigins
   }
 };
 
