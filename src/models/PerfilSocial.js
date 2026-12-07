@@ -1,7 +1,7 @@
 // Clase de dominio que representa el perfil de un Usuario en una Red Social específica.
 // Tabla intermedia (N:M) con llave primaria compuesta (red_social_id, usuario_id).
 const RedSocial = require('./RedSocial');
-const Usuario = require('./Usuario');
+const { Usuario } = require('./Usuario');
 const { textoOpcional, enteroPositivo, exigir, urlValida } = require('../utils/sanitizers');
 const { crearError } = require('../utils/helpers');
 
