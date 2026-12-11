@@ -2,8 +2,11 @@
 const { PerfilSocialRepository } = require('../repositories/perfilSocialRepository');
 const PerfilSocial = require('../models/PerfilSocial');
 const RedSocial = require('../models/RedSocial');
-const Usuario = require('../models/Usuario');
+const { Usuario } = require('../models/Usuario'); // el módulo exporta { Usuario, TIPOS_TELEFONO }
 const { crearError, registrarError } = require('../utils/helpers');
+
+// La red y la persona de un perfil pueden ser un número (id) o un objeto con id
+const idDe = (referencia) => (referencia !== null && typeof referencia === 'object' ? referencia.id : referencia);
 
 class PerfilSocialService {
   #perfilSocialRepository;
@@ -38,7 +41,7 @@ class PerfilSocialService {
       const perfil = new PerfilSocial(entrada.redSocialId, entrada.usuarioId, entrada.urlPerfil);
       perfil.validarIdentificador();
 
-      if (await this.#perfilSocialRepository.existeDuplicado(perfil.redSocial.id, perfil.usuario.id)) {
+      if (await this.#perfilSocialRepository.existeDuplicado(idDe(perfil.redSocial), idDe(perfil.usuario))) {
         throw crearError('La persona ya tiene un perfil en esa red social', 409);
       }
 
@@ -78,7 +81,7 @@ class PerfilSocialService {
   }
 
   async #buscar(perfil) {
-    const fila = await this.#perfilSocialRepository.buscarPorIds(perfil.redSocial.id, perfil.usuario.id);
+    const fila = await this.#perfilSocialRepository.buscarPorIds(idDe(perfil.redSocial), idDe(perfil.usuario));
     if (!fila) throw crearError('Perfil social no encontrado', 404);
     return this.#mapearFila(fila);
   }
