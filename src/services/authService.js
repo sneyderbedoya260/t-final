@@ -10,6 +10,7 @@ const { AuthStrategyFactory } = require('./authStrategyFactory');
 const { firmarToken } = require('../utils/token');
 const { enviarVerificacion } = require('../services/emailjsService');
 const { crearError, registrarError } = require('../utils/helpers');
+const { crearState } = require('../utils/oauthRedirect');
 const environment = require('../config/environment');
 
 async function enviarCorreoVerificacion({ cuenta, codigo, tipo }) {
@@ -214,13 +215,10 @@ class AuthService {
   }
 
   // 4.2 OAuth 2.0 - iniciar flujo de autorización (redirige al proveedor)
-  async iniciarOauth(proveedor) {
+  // destino: a dónde volver al terminar (web o app del celular); viaja dentro del state.
+  async iniciarOauth(proveedor, destino) {
     try {
-      const state = crypto.randomBytes(16).toString('hex');
-      // El state se guarda en la base de datos (no en memoria) para sobrevivir reinicios.
-      // Se asocia temporalmente; aquí lo guardamos como un código OAuth con cuenta_id NULL por ahora.
-      // Para simplificar, usamos una cookie firmada o lo dejamos para validar en el callback.
-      // En producción se guarda en DB; aquí retornamos el state para usarlo en la URL de redirección.
+      const state = crearState(destino);
 
       const redirectUri = `${environment.server.host || 'http://localhost:3001'}/api/auth`;
       let authUrl;

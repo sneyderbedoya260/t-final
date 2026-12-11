@@ -25,6 +25,8 @@ const environment = {
   },
   oauth: {
     appRedirectUrl: process.env.APP_REDIRECT_URL || 'http://localhost:3001/api/auth/oauth/resultado',
+    // Esquema de la app móvil (app.json > expo.scheme). Permite volver a autenticacionapp://auth
+    appScheme: (process.env.APP_SCHEME || 'autenticacionapp').trim(),
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',

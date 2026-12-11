@@ -3,10 +3,52 @@
 const { AuthService } = require('../services/authService');
 const { AuthStrategyFactory } = require('../services/authStrategyFactory');
 const { crearError } = require('../utils/helpers');
+const { elegirRedireccion, leerDestinoDelState, agregarParametros } = require('../utils/oauthRedirect');
 
 const authService = new AuthService();
 const strategyFactory = new AuthStrategyFactory();
 const environment = require('../config/environment');
+
+// Opciones para validar a dónde se puede volver después de OAuth
+const opcionesRedireccion = () => ({
+  appRedirectUrl: environment.oauth.appRedirectUrl,
+  appScheme: environment.oauth.appScheme
+});
+
+// GET /api/auth/<proveedor>?redirect=... -> guarda el destino (si está permitido) y va al proveedor
+function iniciarProveedor(proveedor) {
+  return async (req, res, next) => {
+    try {
+      const destino = elegirRedireccion(req.query.redirect, opcionesRedireccion());
+      const { authUrl } = await authService.iniciarOauth(proveedor, destino);
+      res.redirect(authUrl);
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+// GET /api/auth/<proveedor>/callback -> crea el código de un solo uso y vuelve a la web o a la app
+function callbackProveedor(proveedor, nombre) {
+  return async (req, res, next) => {
+    try {
+      const { code, state, error: errorParam, error_description } = req.query;
+      const destino = elegirRedireccion(leerDestinoDelState(state), opcionesRedireccion());
+      const esApp = destino !== environment.oauth.appRedirectUrl;
+
+      if (errorParam) {
+        // En la app se vuelve con el error para que se cierre el navegador
+        if (esApp) return res.redirect(agregarParametros(destino, { error: error_description || errorParam }));
+        throw crearError(`El usuario canceló o ${nombre} devolvió un error: ${error_description || errorParam}`, 400);
+      }
+      if (!code) throw crearError(`Falta el código de autorización de ${nombre}`, 400);
+      const resultado = await authService.manejarCallbackOauth(proveedor, code, state);
+      res.redirect(agregarParametros(destino, { codigo: resultado.codigoOauth }));
+    } catch (error) {
+      next(error);
+    }
+  };
+}
 
 // POST /api/auth/registro
 async function registrar(req, res, next) {
@@ -79,54 +121,16 @@ async function login(req, res, next) {
 }
 
 // GET /api/auth/google
-async function googleAuth(req, res, next) {
-  try {
-    const { authUrl } = await authService.iniciarOauth('google');
-    res.redirect(authUrl);
-  } catch (error) {
-    next(error);
-  }
-}
+const googleAuth = iniciarProveedor('google');
 
 // GET /api/auth/google/callback
-async function googleCallback(req, res, next) {
-  try {
-    const { code, state, error: errorParam, error_description } = req.query;
-    if (errorParam) {
-      throw crearError(`El usuario canceló o Google devolvió un error: ${error_description || errorParam}`, 400);
-    }
-    if (!code) throw crearError('Falta el código de autorización de Google', 400);
-    const resultado = await authService.manejarCallbackOauth('google', code, state);
-    res.redirect(`${environment.oauth.appRedirectUrl}?codigo=${resultado.codigoOauth}`);
-  } catch (error) {
-    next(error);
-  }
-}
+const googleCallback = callbackProveedor('google', 'Google');
 
 // GET /api/auth/facebook
-async function facebookAuth(req, res, next) {
-  try {
-    const { authUrl } = await authService.iniciarOauth('facebook');
-    res.redirect(authUrl);
-  } catch (error) {
-    next(error);
-  }
-}
+const facebookAuth = iniciarProveedor('facebook');
 
 // GET /api/auth/facebook/callback
-async function facebookCallback(req, res, next) {
-  try {
-    const { code, state, error: errorParam, error_description } = req.query;
-    if (errorParam) {
-      throw crearError(`El usuario canceló o Facebook devolvió un error: ${error_description || errorParam}`, 400);
-    }
-    if (!code) throw crearError('Falta el código de autorización de Facebook', 400);
-    const resultado = await authService.manejarCallbackOauth('facebook', code, state);
-    res.redirect(`${environment.oauth.appRedirectUrl}?codigo=${resultado.codigoOauth}`);
-  } catch (error) {
-    next(error);
-  }
-}
+const facebookCallback = callbackProveedor('facebook', 'Facebook');
 
 // POST /api/auth/oauth/token
 async function oauthToken(req, res, next) {
